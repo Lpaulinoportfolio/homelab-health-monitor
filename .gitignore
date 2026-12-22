@@ -1,0 +1,11 @@
+health-snapshot*.json
+*.log
+.env
+.env.*
+*.dump
+*.sql
+*.bak
+*.key
+*.pem
+private/
+raw/

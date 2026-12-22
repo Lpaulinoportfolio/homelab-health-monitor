@@ -1,0 +1,37 @@
+name: Windows synthetic tests
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the reviewed source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, pinned
+        with:
+          persist-credentials: false
+
+      - name: Parse PowerShell sources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Write-Host "PowerShell $($PSVersionTable.PSVersion)"
+          $files = 'Get-HomeLabHealth.ps1', 'HealthMonitor.psm1', 'tests/Test-HealthMonitor.ps1'
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $PWD $file), [ref]$tokens, [ref]$errors
+            ) | Out-Null
+            if ($errors.Count -gt 0) { $errors; throw "Parse failed: $file" }
+            Write-Host "PASS: parser $file"
+          }
+
+      - name: Execute synthetic assertion suite
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & ./tests/Test-HealthMonitor.ps1

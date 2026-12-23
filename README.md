@@ -2,7 +2,7 @@
 
 A read-only PowerShell monitoring utility for the documented Windows home lab. Its purpose is to collect a sanitized point-in-time snapshot without changing services, Docker workloads, schedules, firewall settings or backup jobs.
 
-**Status:** Revised draft. v0.1 parsed on Windows/PowerShell 7.7.0, but script authorization blocked all 14 assertions. v0.2 addresses static-review findings and adds synthetic cases. The new source is unsigned and runtime testing is pending. Do not present it as validated.
+**Status: Development preview — 37/37 synthetic assertions passed in Windows GitHub Actions.** Source parsing and synthetic fixtures passed on December 22, 2026 ([successful workflow run](https://github.com/Lpaulinoportfolio/homelab-health-monitor/actions/runs/51170578515)). Live collection on the target Windows host remains blocked by its signing gate; no current JSON snapshot exists. See [the validation record](TEST-RECORD.md) for the evidence and limitations.
 
 ## What it reports
 
@@ -29,7 +29,7 @@ The script intentionally distinguishes unknown or unavailable queries from healt
 1. Extract the ZIP into a new folder on the Windows server.
 2. Review the script and module before executing. Do not disable execution policy or bypass organizational security controls.
 3. Open PowerShell in the extracted folder.
-4. Check that both files parse without running the monitor:
+4. Check that all three source files parse without running the monitor:
 
 ```powershell
 $files = 'Get-HomeLabHealth.ps1','HealthMonitor.psm1','tests/Test-HealthMonitor.ps1'
@@ -68,7 +68,7 @@ The output file must not already exist. No other files or settings are written.
 Optional additional checks: choose actual approved local service/task names and a single backup file path on the server. Keep arguments private; output uses anonymous IDs and omits the path.
 
 ```powershell
-.\Get-HomeLabHealth.ps1 -ServiceNames @('com.docker.service','Tailscale')
+.\Get-HomeLabHealth.ps1 -ServiceNames @('ExampleService')
 ```
 
 Task and backup options are available as `-TaskNames` and `-BackupFile`. Omitted selections are not checked. Use exact, unique task names; ambiguous results are unknown. Use a single **local** artifact path, not a directory, UNC path or remote share.
@@ -86,4 +86,4 @@ This version polls once on demand. It does not schedule itself, generate a live 
 - `Get-HomeLabHealth.ps1`: entry point and optional non-overwriting JSON output.
 - `HealthMonitor.psm1`: local collection and pure helper functions.
 - `tests/Test-HealthMonitor.ps1`: dependency-free synthetic assertions.
-- `TEST-RECORD.md`: evidence template (not a completed test).
+- `TEST-RECORD.md`: CI evidence and target-host validation record.
